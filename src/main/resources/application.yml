@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: kramek
+  datasource:
+    # Compose maps PostgreSQL to 5433 because a local PostgreSQL already uses 5432.
+    url: jdbc:postgresql://localhost:5433/kramek
+    username: kramek
+    password: kramek
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
+  mail:
+    host: localhost
+    port: 1025
+  mvc:
+    problemdetails:
+      enabled: true
+  threads:
+    virtual:
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+kramek:
+  public-base-url: ${PUBLIC_BASE_URL:http://localhost:5173}
+  reservation:
+    card: 30m
+    bank-transfer: 5d

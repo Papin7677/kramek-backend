@@ -1,0 +1,25 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: kramek
+      POSTGRES_USER: kramek
+      POSTGRES_PASSWORD: kramek
+    ports: ["5433:5432"]   # 5432 is taken by a local PostgreSQL
+    volumes: ["dbdata:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kramek -d kramek"]
+      interval: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["8025:8025", "1025:1025"]
+
+  wiremock:
+    image: wiremock/wiremock:latest
+    ports: ["8089:8080"]
+    volumes: ["./infra/wiremock:/home/wiremock"]
+
+volumes:
+  dbdata:
