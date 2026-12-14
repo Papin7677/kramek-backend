@@ -12,9 +12,13 @@ class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+            // SPA setup: a JavaScript-readable XSRF-TOKEN cookie, echoed back in the X-XSRF-TOKEN header.
+            .csrf(csrf -> csrf.spa())
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/error").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/products/**", "/actuator/health/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/csrf", "/api/products/**", "/actuator/health/**",
+                                 "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                .requestMatchers("/api/cart/**").permitAll()
                 .anyRequest().authenticated())
             .httpBasic(Customizer.withDefaults());   // temporary, replaced by the admin login in Part 7
         return http.build();
