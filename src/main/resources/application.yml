@@ -33,3 +33,6 @@ kramek:
   reservation:
     card: 30m
     bank-transfer: 5d
+  shipping:
+    PACKETA_PICKUP: { price-hal: 7900, free-from-hal: 150000 }
+    PACKETA_HOME:   { price-hal: 11900, free-from-hal: 200000 }

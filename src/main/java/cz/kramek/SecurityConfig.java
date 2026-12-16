@@ -19,6 +19,7 @@ class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/csrf", "/api/products/**", "/actuator/health/**",
                                  "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .requestMatchers("/api/cart/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/checkout").permitAll()
                 .anyRequest().authenticated())
             .httpBasic(Customizer.withDefaults());   // temporary, replaced by the admin login in Part 7
         return http.build();
