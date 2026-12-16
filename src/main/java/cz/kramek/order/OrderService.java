@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.Year;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -54,6 +55,27 @@ public class OrderService {
         // Stock SQL last: its update flushes the entities above, then clears Hibernate's session.
         stock.reserve(newOrder.quantityBySku());              // short stock throws -> everything rolls back
         return toPlaced(order);
+    }
+
+    /**
+     * Expires one overdue unpaid order and gives its stock back, in its own transaction.
+     * Does nothing if the order was paid or its reservation extended in the meantime.
+     */
+    @Transactional
+    public void expire(long orderId) {
+        Order order = orders.findById(orderId).orElseThrow();
+        if (order.getStatus() != OrderStatus.PENDING_PAYMENT || order.getReservedUntil().isAfter(Instant.now())) {
+            return;
+        }
+        order.moveTo(OrderStatus.EXPIRED, "reservation ran out");
+        List<StockReservation> open = reservations.findOpenByOrderId(orderId);
+        open.forEach(StockReservation::markReleased);
+        orders.save(order);                                   // publishes OrderExpired; @Version guards a racing payment
+        // Entity changes first, stock SQL last. The SQL update flushes pending changes, then clears
+        // Hibernate's session: anything changed after the first release would be detached and lost.
+        for (StockReservation r : open) {
+            stock.release(r.getSkuId(), r.getQuantity());
+        }
     }
 
     @Transactional(readOnly = true)
