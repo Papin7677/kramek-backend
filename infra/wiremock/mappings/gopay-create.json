@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/gopay/api/payments/payment"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": "{{#assign 'id'}}3{{randomValue length=9 type='NUMERIC'}}{{/assign}}{\"id\":{{id}},\"state\":\"CREATED\",\"amount\":{{jsonPath request.body '$.amount'}},\"currency\":\"CZK\",\"order_number\":\"{{jsonPath request.body '$.order_number'}}\",\"gw_url\":\"http://localhost:8089/fake-gateway?id={{id}}&amount={{jsonPath request.body '$.amount'}}&back={{jsonPath request.body '$.callback.return_url'}}\"}"
+  }
+}

@@ -20,6 +20,32 @@ services:
     image: wiremock/wiremock:latest
     ports: ["8089:8080"]
     volumes: ["./infra/wiremock:/home/wiremock"]
+    command: ["--global-response-templating", "--disable-gzip"]
+
+  # The whole shop, as in production:  docker compose --profile shop up -d --build
+  # Without the profile, only the services above start and you run the backend and Vite yourself.
+  api:
+    profiles: [shop]
+    build: .
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/kramek
+      SPRING_MAIL_HOST: mailpit
+      PUBLIC_BASE_URL: http://localhost:5173
+      GOPAY_BASE_URL: ${GOPAY_BASE_URL:-http://wiremock:8080/gopay/api}
+      GOPAY_GOID: ${GOPAY_GOID:-8000000000}
+      GOPAY_CLIENT_ID: ${GOPAY_CLIENT_ID:-test}
+      GOPAY_CLIENT_SECRET: ${GOPAY_CLIENT_SECRET:-test}
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["8080:8080"]
+
+  web:
+    profiles: [shop]
+    build: ${FRONTEND_DIR:-../frontend}
+    depends_on:
+      api: { condition: service_healthy }
+    ports: ["5173:80"]
 
 volumes:
   dbdata:

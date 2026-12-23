@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Falešná brána</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 26rem; margin: 4rem auto; padding: 0 1.25rem; color: #1a1a1a }
+    button { min-height: 3rem; padding: 0 1.25rem; font: inherit; font-weight: 600; border-radius: .5rem; border: 1px solid #1a1a1a; background: #fff; cursor: pointer; margin: 0 .5rem .5rem 0 }
+    button.pay { background: #1f5429; border-color: #1f5429; color: #fff }
+  </style>
+</head>
+<body>
+  <!-- Stands in for GoPay on your own computer. "Pay" tells WireMock to report this payment as PAID,
+       then returns to the shop, which asks "GoPay" for the state exactly like in production. -->
+  <h1>Falešná platební brána</h1>
+  <p>Místo GoPay běží na vašem počítači WireMock. Žádné peníze, žádná karta.</p>
+  <p>Částka: <strong id="amount"></strong></p>
+  <button class="pay" id="pay">Zaplatit</button>
+  <button id="back">Zpět bez placení</button>
+  <script>
+    const q = new URLSearchParams(location.search), id = q.get("id"), amount = Number(q.get("amount"));
+    document.getElementById("amount").textContent = (amount / 100).toLocaleString("cs-CZ") + " Kč";
+    const back = new URL(q.get("back"));
+    const goBack = () => { if (["http:", "https:"].includes(back.protocol)) location.href = back.href; };
+    document.getElementById("back").onclick = goBack;
+    document.getElementById("pay").onclick = async () => {
+      await fetch("/__admin/mappings", { method: "POST", body: JSON.stringify({
+        priority: 1,
+        request: { method: "GET", urlPath: "/gopay/api/payments/payment/" + id },
+        response: { status: 200, headers: { "Content-Type": "application/json" },
+          jsonBody: { id: Number(id), state: "PAID", amount, currency: "CZK" } },
+      }) });
+      goBack();
+    };
+  </script>
+</body>
+</html>

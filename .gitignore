@@ -38,3 +38,8 @@ build/
 ### OS ###
 .DS_Store
 Thumbs.db
+
+### End-to-end tests ###
+node_modules/
+e2e/test-results/
+e2e/playwright-report/

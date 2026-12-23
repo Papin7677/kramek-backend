@@ -1,0 +1,43 @@
+// Records the README's demo: node record-demo.mjs <output folder>. Needs the running shop.
+import { chromium } from "@playwright/test";
+
+const out = process.argv[2] ?? "recording";
+const size = { width: 1200, height: 800 };
+const browser = await chromium.launch();
+const context = await browser.newContext({ baseURL: process.env.BASE_URL ?? "http://localhost:5173", viewport: size, recordVideo: { dir: out, size } });
+const page = await context.newPage();
+const pause = (ms) => page.waitForTimeout(ms);
+const type = (label, text) => page.getByLabel(label).pressSequentially(text, { delay: 25 });
+
+await page.goto("/");
+await pause(1500);
+await page.goto("/produkt/brazil-cerrado");
+await pause(1200);
+await page.getByRole("button", { name: "Do košíku", exact: true }).click();
+await pause(1200);
+await page.getByRole("link", { name: /^Košík/ }).click();
+await pause(1200);
+await page.getByRole("link", { name: "K pokladně" }).click();
+await type("Jméno", "Jana");
+await type("Příjmení", "Nováková");
+await type("E-mail", "jana@example.cz");
+await page.getByLabel("Telefon").fill("+420 777 123 456");
+await page.getByRole("option").nth(1).click();
+await pause(1200);
+await page.getByRole("button", { name: "Objednat" }).click();
+await page.getByRole("img", { name: "QR platba" }).waitFor();
+await pause(2500);
+const number = (await page.getByRole("heading", { name: /Objednávka \d/ }).textContent()).match(/\d{10}/)[0];
+await page.goto("/admin/login");
+await page.getByLabel("Email").fill("admin@kramek.example");
+await page.getByLabel("Password").fill(process.env.ADMIN_PASSWORD ?? "change-me-now");
+await page.getByRole("button", { name: "Log in" }).click();
+await page.getByRole("link", { name: number }).click();
+await pause(1500);
+await page.getByRole("button", { name: "Mark as paid" }).click();
+await pause(1500);
+await page.getByRole("button", { name: "Mark as packed" }).click();
+await page.getByText(`MOCK-${number}`).waitFor();
+await pause(2500);
+await context.close();
+await browser.close();

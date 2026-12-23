@@ -1,0 +1,14 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/gopay/api/payments/payment/[0-9]+"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": "{\"id\":{{request.path.[4]}},\"state\":\"CREATED\",\"amount\":0,\"currency\":\"CZK\"}"
+  }
+}
