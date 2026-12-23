@@ -42,4 +42,8 @@ public interface SkuRepository extends JpaRepository<Sku, Long> {
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(value = "update sku set stock_on_hand = stock_on_hand + :qty where id = :id", nativeQuery = true)
     int restock(@Param("id") long id, @Param("qty") int qty);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = "update sku set stock_on_hand = :onHand where id = :id and stock_reserved <= :onHand", nativeQuery = true)
+    int setOnHand(@Param("id") long id, @Param("onHand") int onHand);
 }

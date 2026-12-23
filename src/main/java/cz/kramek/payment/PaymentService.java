@@ -1,5 +1,6 @@
 package cz.kramek.payment;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.slf4j.Logger;
@@ -121,6 +122,11 @@ public class PaymentService {
             log.info("Refunding: {}", e.getMessage());
             refund(goPayId);
         }
+    }
+
+    /** Every payment of an order with the provider's answers, for the admin. */
+    public List<PaymentView> paymentsFor(String orderNumber) {
+        return store.viewsFor(orderNumber);
     }
 
     private void apply(long goPayId, String remoteState) {

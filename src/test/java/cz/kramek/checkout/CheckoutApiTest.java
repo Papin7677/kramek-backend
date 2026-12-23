@@ -133,6 +133,19 @@ class CheckoutApiTest {
     }
 
     @Test
+    void pickupPointIsLookedUpNotTrusted() throws Exception {
+        long sku = TestCatalog.insertSku(jdbc, 10, 28900, 12);
+        String pickup = HOME.replace("\"PACKETA_HOME\"", "\"PACKETA_PICKUP\",\"packetaPointId\":\"%s\",\"packetaPointName\":\"Moje garáž\"");
+
+        assertThat(checkout(cartWith(sku, 1), UUID.randomUUID(), pickup.formatted("1234"))).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(TestCatalog.reserved(jdbc, sku)).isZero();
+
+        String number = orderNumber(checkout(cartWith(sku, 1), UUID.randomUUID(), pickup.formatted("9001")));
+        assertThat(jdbc.sql("select packeta_point_name from orders where number = ?").param(number).query(String.class).single())
+            .isEqualTo("Z-BOX Praha 1, Testovací 1");
+    }
+
+    @Test
     void missingIdempotencyKeyIsABadRequest() {
         long sku = TestCatalog.insertSku(jdbc, 10, 28900, 12);
         assertThat(mvc.post().uri("/api/checkout").with(csrf()).cookie(cartWith(sku, 1))

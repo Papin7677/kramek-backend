@@ -20,8 +20,10 @@ import cz.kramek.catalog.StockService;
 import cz.kramek.order.internal.Order;
 import cz.kramek.order.internal.OrderLine;
 import cz.kramek.order.internal.OrderRepository;
+import cz.kramek.order.internal.OrderSearch;
 import cz.kramek.order.internal.StockReservation;
 import cz.kramek.order.internal.StockReservationRepository;
+import cz.kramek.shared.PageView;
 
 @Service
 public class OrderService {
@@ -31,13 +33,15 @@ public class OrderService {
     private final StockReservationRepository reservations;
     private final StockService stock;
     private final KramekProperties props;
+    private final OrderSearch search;
 
     OrderService(OrderRepository orders, StockReservationRepository reservations, StockService stock,
-                 KramekProperties props) {
+                 KramekProperties props, OrderSearch search) {
         this.orders = orders;
         this.reservations = reservations;
         this.stock = stock;
         this.props = props;
+        this.search = search;
     }
 
     /**
@@ -164,13 +168,26 @@ public class OrderService {
         return orders.findByPublicToken(token).map(OrderService::toView);
     }
 
+    /** One page of orders, newest first. query matches part of the order number or the email. */
+    @Transactional(readOnly = true)
+    public PageView<OrderSummary> search(OrderStatus status, String query, int page, int size) {
+        return search.find(status, query, page, size);
+    }
+
+    @Transactional(readOnly = true)
+    public List<StatusChange> history(String number) {
+        return orders.findByNumber(number).orElseThrow().getHistory().stream()
+            .map(h -> new StatusChange(h.getFromStatus(), h.getToStatus(), h.getReason(), h.getChangedAt())).toList();
+    }
+
     private static OrderView toView(Order o) {
         return new OrderView(o.getNumber(), o.getPublicToken(), o.getStatus(), o.getEmail(), o.getPhone(),
             o.getFirstName(), o.getLastName(), o.getShippingMethod(), o.getPacketaPointId(), o.getPacketaPointName(),
             o.getStreet(), o.getCity(), o.getZip(), o.getPaymentMethod(), o.getItemsGrossHal(), o.getShippingGrossHal(),
             o.getTotalGrossHal(), o.getTotalVatHal(), o.getReservedUntil(), o.getCreatedAt(), o.getPaidAt(),
             o.getLines().stream().map(l -> new OrderView.Line(l.getSkuId(), l.getSkuCode(), l.getName(),
-                l.getUnitPriceGrossHal(), l.getQuantity(), l.getVatRate(), l.getLineGrossHal(), l.getLineVatHal())).toList());
+                l.getUnitPriceGrossHal(), l.getQuantity(), l.getVatRate(), l.getLineGrossHal(), l.getLineVatHal(),
+                l.getWeightGrams())).toList());
     }
 
     private static PlacedOrder toPlaced(Order o) {

@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -81,6 +82,12 @@ public class CartService {
             .toList();
         long total = lines.stream().map(l -> new Money(l.lineTotalHal())).reduce(Money.ZERO, Money::plus).hal();
         return new CartView(lines, total);
+    }
+
+    /** Forgotten carts are deleted nightly after 30 days, the lifetime of their cookie. */
+    @Scheduled(cron = "0 30 3 * * *", zone = "Europe/Prague")
+    void deleteOldCarts() {
+        jdbc.sql("delete from cart where updated_at < now() - interval '30 days'").update();
     }
 
     public void clear(UUID cartId) {

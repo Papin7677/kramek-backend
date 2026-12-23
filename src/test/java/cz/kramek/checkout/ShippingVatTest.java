@@ -11,7 +11,7 @@ import cz.kramek.order.NewOrderLine;
 class ShippingVatTest {
 
     static NewOrderLine line(long gross, int rate) {
-        return new NewOrderLine(1, "X", "x", gross, 1, rate, gross, 0);
+        return new NewOrderLine(1, "X", "x", gross, 1, rate, gross, 0, 100);
     }
 
     @Test

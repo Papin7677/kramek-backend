@@ -37,6 +37,9 @@ public class TestcontainersConfiguration {
         return registry -> {
             registry.add("kramek.gopay.base-url", () -> gopayStub.baseUrl() + "/api");
             registry.add("kramek.gopay.read-timeout", () -> "1s");
+            registry.add("kramek.rate-limit.per-minute", () -> "100000");      // every test shares one address
+            registry.add("kramek.packeta.mode", () -> "mock");
+            registry.add("kramek.feed.file", () -> "target/feed-test/heureka.xml");
         };
     }
 

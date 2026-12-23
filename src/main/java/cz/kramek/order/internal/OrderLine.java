@@ -23,6 +23,7 @@ public class OrderLine {
     private int vatRate;
     private long lineGrossHal;
     private long lineVatHal;
+    private int weightGrams;
 
     protected OrderLine() {}
 
@@ -36,6 +37,7 @@ public class OrderLine {
         this.vatRate = l.vatRate();
         this.lineGrossHal = l.lineGrossHal();
         this.lineVatHal = l.lineVatHal();
+        this.weightGrams = l.weightGrams();
     }
 
     public long getSkuId() { return skuId; }
@@ -46,4 +48,5 @@ public class OrderLine {
     public int getVatRate() { return vatRate; }
     public long getLineGrossHal() { return lineGrossHal; }
     public long getLineVatHal() { return lineVatHal; }
+    public int getWeightGrams() { return weightGrams; }
 }

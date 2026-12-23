@@ -13,5 +13,5 @@ public record OrderView(String number, UUID token, OrderStatus status, String em
                         Instant paidAt, List<Line> lines) {
 
     public record Line(long skuId, String skuCode, String name, long unitPriceGrossHal, int quantity,
-                       int vatRate, long lineGrossHal, long lineVatHal) {}
+                       int vatRate, long lineGrossHal, long lineVatHal, int weightGrams) {}
 }

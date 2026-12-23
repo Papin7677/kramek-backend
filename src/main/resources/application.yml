@@ -30,6 +30,13 @@ spring:
         schema-initialization:
           enabled: true
 
+server:
+  forward-headers-strategy: framework      # behind Caddy: real client address and https from X-Forwarded-*
+  servlet:
+    session:
+      cookie:
+        same-site: lax
+
 management:
   endpoints:
     web:
@@ -56,3 +63,17 @@ kramek:
     client-secret: ${GOPAY_CLIENT_SECRET:test}
     connect-timeout: 3s
     read-timeout: 10s
+  packeta:
+    mode: ${PACKETA_MODE:mock}             # mock or live; anything else stops the app at startup
+    api-key: ${PACKETA_API_KEY:}           # public, used by the widget
+    api-password: ${PACKETA_API_PASSWORD:} # secret, never leaves the server
+    api-url: ${PACKETA_API_URL:https://www.zasilkovna.cz/api/rest}
+    validate-url: ${PACKETA_VALIDATE_URL:https://widget.packeta.com/v6/pps/api/widget/v1/validate}
+    sender-label: kramek
+    home-carrier-id: "106"                 # Packeta's own home delivery in CZ
+  feed:
+    file: ${FEED_FILE:${java.io.tmpdir}/kramek/heureka.xml}
+    delivery-id: ZASILKOVNA
+    delivery-days: 1
+  rate-limit:
+    per-minute: 20

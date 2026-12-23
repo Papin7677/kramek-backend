@@ -6,6 +6,8 @@ import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+import cz.kramek.payment.PaymentView;
+
 /** The payment and payment_event tables. */
 @Repository
 public class PaymentStore {
@@ -47,6 +49,21 @@ public class PaymentStore {
     public Optional<Stored> find(long goPayId) {
         return jdbc.sql(COLUMNS + "where provider_payment_id = ?").param(Long.toString(goPayId))
             .query(Stored.class).optional();
+    }
+
+    public List<PaymentView> viewsFor(String orderNumber) {
+        return jdbc.sql("""
+            select id, provider, provider_payment_id, state, amount_hal, created_at from payment
+             where order_number = ? order by id
+            """).param(orderNumber).query((rs, n) -> new PaymentView(rs.getString("provider"),
+                rs.getString("provider_payment_id"), rs.getString("state"), rs.getLong("amount_hal"),
+                rs.getTimestamp("created_at").toInstant(), events(rs.getLong("id")))).list();
+    }
+
+    private List<PaymentView.PaymentEvent> events(long paymentId) {
+        return jdbc.sql("select state, received_at from payment_event where payment_id = ? order by id").param(paymentId)
+            .query((rs, n) -> new PaymentView.PaymentEvent(rs.getString("state"), rs.getTimestamp("received_at").toInstant()))
+            .list();
     }
 
     /** Locks the row until the transaction ends, so parallel notifications take turns. */

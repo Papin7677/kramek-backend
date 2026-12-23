@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import cz.kramek.cart.CartService;
 import cz.kramek.cart.CartViews.CartView;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -40,13 +41,13 @@ class CartController {
     CartView setQuantity(@CookieValue(name = COOKIE, required = false) UUID cartId,
                          @PathVariable long skuId,
                          @Valid @RequestBody QuantityRequest body,
-                         HttpServletResponse response) {
+                         HttpServletRequest request, HttpServletResponse response) {
         UUID id = cartId != null && carts.exists(cartId) ? cartId : carts.create();
         if (!id.equals(cartId)) {
             // HttpOnly: JavaScript can't read it. SameSite=Lax: not sent on cross-site form posts.
-            // Part 9 adds Secure in production through configuration.
+            // Secure whenever the customer came over https.
             response.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from(COOKIE, id.toString())
-                .httpOnly(true).sameSite("Lax").path("/").maxAge(Duration.ofDays(30)).build().toString());
+                .httpOnly(true).secure(request.isSecure()).sameSite("Lax").path("/").maxAge(Duration.ofDays(30)).build().toString());
         }
         carts.setQuantity(id, skuId, body.quantity());
         return carts.view(id);

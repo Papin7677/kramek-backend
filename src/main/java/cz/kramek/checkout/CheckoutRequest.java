@@ -17,8 +17,8 @@ public record CheckoutRequest(
     @NotBlank @Size(max = 100) String lastName,
     @NotNull ShippingMethod shippingMethod,
     String packetaPointId,
-    String packetaPointName,
-    String street, String city,
+    @Size(max = 200) String packetaPointName,
+    @Size(max = 200) String street, @Size(max = 100) String city,
     @Pattern(regexp = "^\\d{3} ?\\d{2}$") String zip,
     @NotNull PaymentMethod paymentMethod) {
 
@@ -26,6 +26,6 @@ public record CheckoutRequest(
     boolean isDeliveryComplete() {
         return shippingMethod == ShippingMethod.PACKETA_PICKUP
             ? packetaPointId != null && !packetaPointId.isBlank()
-            : street != null && city != null && zip != null;
+            : street != null && !street.isBlank() && city != null && !city.isBlank() && zip != null;
     }
 }
