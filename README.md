@@ -1,14 +1,22 @@
 # Krámek
 
+[![ci](https://github.com/Papin7677/kramek-backend/actions/workflows/ci.yml/badge.svg)](https://github.com/Papin7677/kramek-backend/actions/workflows/ci.yml)
+
 A Czech coffee e-shop built to show production-grade e-commerce backend work: stock that can't be oversold, payments that survive duplicates and outages, and Czech integrations (QR Platba, GoPay, Packeta, Heureka).
 
 ![An order from the product page to the packed parcel](docs/demo.gif)
 
-This repository holds the backend (Java 21, Spring Boot 4, PostgreSQL 18) and the browser tests. The React frontend has its own repository, expected next to this one in `../frontend`.
+This repository holds the backend (Java 21, Spring Boot 4, PostgreSQL 18) and the browser tests. The React frontend lives in [kramek-frontend](https://github.com/Papin7677/kramek-frontend).
 
 ## Run it
 
+You need Git and Docker. The two repositories must sit next to each other in folders named `backend` and `frontend`:
+
 ```bash
+mkdir kramek && cd kramek
+git clone https://github.com/Papin7677/kramek-backend.git backend
+git clone https://github.com/Papin7677/kramek-frontend.git frontend
+cd backend
 docker compose --profile shop up -d --build
 ```
 
