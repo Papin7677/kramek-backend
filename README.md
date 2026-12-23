@@ -4,9 +4,9 @@
 
 A Czech coffee e-shop built to show production-grade e-commerce backend work: stock that can't be oversold, payments that survive duplicates and outages, and Czech integrations (QR Platba, GoPay, Packeta, Heureka).
 
-[![Krámek showcase: shopping, card and transfer payments, and the admin](docs/showcase.gif)](docs/showcase.mp4)
+[![Krámek showcase: shopping, card and transfer payments, and the admin](docs/showcase.gif)](docs/showcase.mp4?raw=true)
 
-[Watch it as a sharper video](docs/showcase.mp4) (69 seconds, no sound).
+[Download the sharper video](docs/showcase.mp4?raw=true) (69 seconds, 4 MB, no sound).
 
 This repository holds the backend (Java 21, Spring Boot 4, PostgreSQL 18) and the browser tests. The React frontend lives in [kramek-frontend](https://github.com/Papin7677/kramek-frontend).
 

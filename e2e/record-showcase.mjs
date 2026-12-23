@@ -316,7 +316,6 @@ await Promise.all(
 writeFileSync(join(work, "all.txt"), scenes.map((s) => `file '${s.video.replaceAll("\\", "/")}'`).join("\n"));
 const all = ["-f", "concat", "-safe", "0", "-i", join(work, "all.txt")];
 await Promise.all([
-  // Keep it under 5 MB: GitHub doesn't play bigger videos on its file page.
   ffmpeg(...all, "-c:v", "libx264", "-preset", "slower", "-tune", "animation", "-crf", "26", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-map_metadata", "-1", join(out, "showcase.mp4")),
   ffmpeg(...all, "-vf", "fps=10,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle", join(out, "showcase.gif")),
 ]);
