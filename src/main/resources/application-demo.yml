@@ -1,0 +1,17 @@
+# The public demo: demo products, no real emails, no API docs.
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/demo
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+logging:
+  structured:
+    format:
+      console: ecs
+kramek:
+  demo:
+    # No default on purpose: without a password of its own the public demo must not start.
+    admin-password: ${KRAMEK_DEMO_ADMIN_PASSWORD}
