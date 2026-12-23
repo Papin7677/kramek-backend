@@ -28,6 +28,8 @@
 	</scm>
 	<properties>
 		<java.version>21</java.version>
+		<!-- On some Windows machines Java can't open its internal socket in the user's temp folder. -->
+		<socket.arg>-Djdk.net.unixdomain.tmpdir=${project.build.directory}</socket.arg>
 		<spring-modulith.version>2.2.0</spring-modulith.version>
 	</properties>
 	<dependencies>
@@ -202,6 +204,16 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+				<configuration>
+					<jvmArguments>${socket.arg}</jvmArguments>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<argLine>${socket.arg}</argLine>
+				</configuration>
 			</plugin>
 		</plugins>
 	</build>
