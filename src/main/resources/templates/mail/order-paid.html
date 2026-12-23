@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="cs" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Platba dorazila</title></head>
+<body style="font-family:Arial,sans-serif;color:#1a1a1a;max-width:560px;margin:0 auto;padding:24px">
+  <h1 style="font-size:24px">Platba dorazila</h1>
+  <p>Objednávka <strong th:text="${order.number}">2026000001</strong> je zaplacená. Teď ji balíme.</p>
+  <table style="width:100%;border-collapse:collapse;margin:16px 0">
+    <tr th:each="line : ${order.lines}">
+      <td style="padding:6px 0;border-bottom:1px solid #e7e1da"><span th:text="${line.quantity}">1</span> × <span th:text="${line.name}">Káva</span></td>
+      <td style="padding:6px 0;border-bottom:1px solid #e7e1da;text-align:right" th:text="${money.czk(line.lineGrossHal)}">289 Kč</td>
+    </tr>
+    <tr><td style="padding:6px 0">Doprava</td><td style="padding:6px 0;text-align:right" th:text="${money.czk(order.shippingGrossHal)}">79 Kč</td></tr>
+    <tr><td style="padding:6px 0"><strong>Celkem včetně DPH</strong></td><td style="padding:6px 0;text-align:right"><strong th:text="${money.czk(order.totalGrossHal)}">368 Kč</strong></td></tr>
+  </table>
+  <p><a th:href="${link}" href="#" style="color:#8b5e3c">Zobrazit objednávku</a></p>
+  <p style="color:#5f5750;font-size:14px">Krámek je demo obchod. Nic se neprodává ani neodesílá.</p>
+</body>
+</html>

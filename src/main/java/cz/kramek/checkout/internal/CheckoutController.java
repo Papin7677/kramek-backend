@@ -17,16 +17,19 @@ import cz.kramek.checkout.CheckoutResult;
 import cz.kramek.checkout.CheckoutService;
 import cz.kramek.order.OrderService;
 import cz.kramek.order.PlacedOrder;
+import cz.kramek.payment.PaymentService;
 import jakarta.validation.Valid;
 
 @RestController
 class CheckoutController {
     private final CheckoutService checkout;
     private final OrderService orderService;
+    private final PaymentService payments;
 
-    CheckoutController(CheckoutService checkout, OrderService orderService) {
+    CheckoutController(CheckoutService checkout, OrderService orderService, PaymentService payments) {
         this.checkout = checkout;
         this.orderService = orderService;
+        this.payments = payments;
     }
 
     @PostMapping("/api/checkout")
@@ -42,8 +45,9 @@ class CheckoutController {
             // second insert. Answer with the order the first one created.
             placed = orderService.findByCheckoutKey(key).orElseThrow(() -> e);
         }
-        // Part 5 and 6 start the payment here, after the order transaction has committed.
+        // After the order transaction has committed: a slow payment provider must not hold its locks.
+        String gatewayUrl = payments.start(placed.number()).orElse(null);
         return ResponseEntity.status(HttpStatus.CREATED)
-            .body(new CheckoutResult(placed.number(), placed.token(), placed.paymentMethod(), null));
+            .body(new CheckoutResult(placed.number(), placed.token(), placed.paymentMethod(), gatewayUrl));
     }
 }

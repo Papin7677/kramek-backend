@@ -83,6 +83,25 @@ public class OrderService {
         return orders.findByCheckoutKey(checkoutKey).map(OrderService::toPlaced);
     }
 
+    @Transactional(readOnly = true)
+    public Optional<OrderView> findByNumber(String number) {
+        return orders.findByNumber(number).map(OrderService::toView);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<OrderView> findByToken(UUID token) {
+        return orders.findByPublicToken(token).map(OrderService::toView);
+    }
+
+    private static OrderView toView(Order o) {
+        return new OrderView(o.getNumber(), o.getPublicToken(), o.getStatus(), o.getEmail(), o.getPhone(),
+            o.getFirstName(), o.getLastName(), o.getShippingMethod(), o.getPacketaPointId(), o.getPacketaPointName(),
+            o.getStreet(), o.getCity(), o.getZip(), o.getPaymentMethod(), o.getItemsGrossHal(), o.getShippingGrossHal(),
+            o.getTotalGrossHal(), o.getTotalVatHal(), o.getReservedUntil(), o.getCreatedAt(), o.getPaidAt(),
+            o.getLines().stream().map(l -> new OrderView.Line(l.getSkuId(), l.getSkuCode(), l.getName(),
+                l.getUnitPriceGrossHal(), l.getQuantity(), l.getVatRate(), l.getLineGrossHal(), l.getLineVatHal())).toList());
+    }
+
     private static PlacedOrder toPlaced(Order o) {
         return new PlacedOrder(o.getNumber(), o.getPublicToken(), o.getPaymentMethod());
     }

@@ -10,7 +10,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import cz.kramek.KramekProperties;
 import cz.kramek.cart.CartService;
 import cz.kramek.catalog.CatalogService;
 import cz.kramek.catalog.SkuInfo;
@@ -18,7 +17,6 @@ import cz.kramek.order.NewOrder;
 import cz.kramek.order.NewOrderLine;
 import cz.kramek.order.OrderService;
 import cz.kramek.order.PlacedOrder;
-import cz.kramek.order.ShippingMethod;
 import cz.kramek.shared.Money;
 import cz.kramek.shared.Vat;
 
@@ -28,13 +26,13 @@ public class CheckoutService {
     private final CartService carts;
     private final CatalogService catalog;
     private final OrderService orderService;
-    private final KramekProperties props;
+    private final ShippingPrices shippingPrices;
 
-    CheckoutService(CartService carts, CatalogService catalog, OrderService orderService, KramekProperties props) {
+    CheckoutService(CartService carts, CatalogService catalog, OrderService orderService, ShippingPrices shippingPrices) {
         this.carts = carts;
         this.catalog = catalog;
         this.orderService = orderService;
-        this.props = props;
+        this.shippingPrices = shippingPrices;
     }
 
     public PlacedOrder placeOrder(UUID cartId, CheckoutRequest req, UUID checkoutKey) {
@@ -58,7 +56,7 @@ public class CheckoutService {
             .toList();
 
         long items = lines.stream().map(l -> new Money(l.lineGrossHal())).reduce(Money.ZERO, Money::plus).hal();
-        long shipping = shippingPrice(req.shippingMethod(), items);
+        long shipping = shippingPrices.priceFor(req.shippingMethod(), items);
         long vat = lines.stream().mapToLong(NewOrderLine::lineVatHal).sum() + shippingVat(shipping, lines);
 
         NewOrder newOrder = new NewOrder(req.email(), req.phone(), req.firstName(), req.lastName(),
@@ -68,12 +66,6 @@ public class CheckoutService {
         PlacedOrder placed = orderService.place(checkoutKey, newOrder);
         carts.clear(cartId);                                  // only once the order exists
         return placed;
-    }
-
-    long shippingPrice(ShippingMethod method, long itemsHal) {
-        KramekProperties.Price price = props.shipping().get(method);
-        if (price == null) throw new IllegalStateException("No shipping price configured for " + method);
-        return itemsHal >= price.freeFromHal() ? 0 : price.priceHal();
     }
 
     /** Shipping VAT: split shipping by each rate's share of the goods, then take VAT from each part. */

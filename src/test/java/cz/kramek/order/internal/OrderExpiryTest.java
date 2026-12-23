@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.ActiveProfiles;
@@ -21,6 +22,7 @@ import cz.kramek.order.ShippingMethod;
 
 // Same package as the package-private job, so the test can call it directly instead of waiting a minute.
 @SpringBootTest
+@AutoConfigureMockMvc          // one shared configuration = one app and one database for all tests
 @Import(TestcontainersConfiguration.class)
 @ActiveProfiles("dev")          // same configuration as StockRaceTest, so the context is reused
 class OrderExpiryTest {

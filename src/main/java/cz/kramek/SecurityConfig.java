@@ -16,7 +16,7 @@ class SecurityConfig {
             .csrf(csrf -> csrf.spa())
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/error").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/csrf", "/api/products/**", "/actuator/health/**",
+                .requestMatchers(HttpMethod.GET, "/api/csrf", "/api/products/**", "/api/orders/by-token/**", "/actuator/health/**",
                                  "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .requestMatchers("/api/cart/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/checkout").permitAll()

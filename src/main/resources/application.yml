@@ -21,6 +21,11 @@ spring:
   threads:
     virtual:
       enabled: true
+  modulith:
+    events:
+      jdbc:
+        schema-initialization:
+          enabled: true
 
 management:
   endpoints:
@@ -36,3 +41,7 @@ kramek:
   shipping:
     PACKETA_PICKUP: { price-hal: 7900, free-from-hal: 150000 }
     PACKETA_HOME:   { price-hal: 11900, free-from-hal: 200000 }
+  bank:
+    iban: CZ5855000000001265098001         # example IBAN from the SPAYD specification
+    account-number: 1265098001/5500        # the same account in Czech format
+    payee-name: KRAMEK DEMO

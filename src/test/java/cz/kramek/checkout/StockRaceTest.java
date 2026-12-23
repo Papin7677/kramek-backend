@@ -13,6 +13,7 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.ActiveProfiles;
@@ -25,6 +26,7 @@ import cz.kramek.order.PaymentMethod;
 import cz.kramek.order.ShippingMethod;
 
 @SpringBootTest
+@AutoConfigureMockMvc          // one shared configuration = one app and one database for all tests
 @Import(TestcontainersConfiguration.class)
 @ActiveProfiles("dev")
 class StockRaceTest {                         // no @Transactional here, on purpose: it would serialise the race
