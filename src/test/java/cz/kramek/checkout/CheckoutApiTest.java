@@ -121,6 +121,12 @@ class CheckoutApiTest {
     }
 
     @Test
+    void shippingPricesArePublic() {
+        assertThat(mvc.get().uri("/api/checkout/shipping-options")).hasStatusOk()
+            .bodyJson().extractingPath("$[0].priceHal").isEqualTo(7900);
+    }
+
+    @Test
     void emptyCartIsUnprocessable() {
         assertThat(checkout(null, UUID.randomUUID(), HOME)).hasStatus(HttpStatus.UNPROCESSABLE_ENTITY);
     }

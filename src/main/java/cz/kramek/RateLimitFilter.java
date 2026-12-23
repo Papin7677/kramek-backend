@@ -41,6 +41,7 @@ class RateLimitFilter extends OncePerRequestFilter {
 
     private static String limited(HttpServletRequest request) {
         String path = request.getRequestURI();
+        if (path.equals("/api/checkout/shipping-options")) return null;        // just reads prices
         if (path.startsWith("/api/orders/by-token/") && path.endsWith("/pay")) return "/pay";
         return LIMITED.stream().filter(path::startsWith).findFirst().orElse(null);
     }

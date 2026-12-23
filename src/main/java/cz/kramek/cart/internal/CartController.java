@@ -54,7 +54,8 @@ class CartController {
     }
 
     @DeleteMapping("/lines/{skuId}")
-    CartView remove(@CookieValue(name = COOKIE) UUID cartId, @PathVariable long skuId) {
+    CartView remove(@CookieValue(name = COOKIE, required = false) UUID cartId, @PathVariable long skuId) {
+        if (cartId == null) return CartView.empty();
         carts.removeLine(cartId, skuId);
         return carts.view(cartId);
     }

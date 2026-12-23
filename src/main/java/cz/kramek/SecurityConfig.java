@@ -24,7 +24,7 @@ class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/error").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/csrf", "/api/products/**", "/api/orders/by-token/**",
-                                 "/api/shipping/**", "/api/payments/gopay/notify", "/feeds/**",
+                                 "/api/shipping/**", "/api/checkout/shipping-options", "/api/payments/gopay/notify", "/feeds/**",
                                  "/actuator/health/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .requestMatchers("/api/cart/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/checkout", "/api/orders/by-token/*/pay").permitAll()
