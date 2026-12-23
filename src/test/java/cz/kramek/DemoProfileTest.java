@@ -45,6 +45,11 @@ class DemoProfileTest {
     }
 
     @Test
+    void healthyWithoutAMailServer() {
+        assertThat(mvc.get().uri("/actuator/health")).hasStatusOk();
+    }
+
+    @Test
     void apiDocsAreOff() {
         assertThat(mvc.get().uri("/v3/api-docs")).hasStatus4xxClientError();
     }

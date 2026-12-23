@@ -38,6 +38,9 @@ server:
         same-site: lax
 
 management:
+  health:
+    mail:
+      enabled: false                       # emails are retried later; a mail outage must not take the shop down
   endpoints:
     web:
       exposure:
