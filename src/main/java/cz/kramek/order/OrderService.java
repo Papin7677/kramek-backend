@@ -5,15 +5,20 @@ import java.time.Instant;
 import java.time.Year;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import cz.kramek.KramekProperties;
+import cz.kramek.catalog.OutOfStockException;
 import cz.kramek.catalog.StockService;
 import cz.kramek.order.internal.Order;
+import cz.kramek.order.internal.OrderLine;
 import cz.kramek.order.internal.OrderRepository;
 import cz.kramek.order.internal.StockReservation;
 import cz.kramek.order.internal.StockReservationRepository;
@@ -76,6 +81,72 @@ public class OrderService {
         for (StockReservation r : open) {
             stock.release(r.getSkuId(), r.getQuantity());
         }
+    }
+
+    /**
+     * Money arrived. A pending order uses up its reserved stock. An expired one tries to get its stock
+     * back first; if that is gone, or the order was cancelled, CannotFulfilException tells the caller
+     * to refund. An order that is already paid stays as it is.
+     */
+    @Transactional
+    public void markPaid(String number) {
+        Order order = orders.findByNumber(number).orElseThrow();
+        switch (order.getStatus()) {
+            case PENDING_PAYMENT -> {
+                List<StockReservation> open = reservations.findOpenByOrderId(order.getId());
+                open.forEach(StockReservation::markConsumed);
+                order.moveTo(OrderStatus.PAID, "payment received");
+                orders.save(order);
+                open.forEach(r -> stock.consume(r.getSkuId(), r.getQuantity()));      // stock SQL last, see expire()
+            }
+            case EXPIRED -> {
+                Map<Long, Integer> quantities = quantities(order);
+                List<StockReservation> again = StockReservation.forOrder(order, quantities);
+                again.forEach(StockReservation::markConsumed);
+                reservations.saveAll(again);
+                order.moveTo(OrderStatus.PAID, "late payment");
+                orders.save(order);
+                try {
+                    stock.reserve(quantities);
+                } catch (OutOfStockException e) {
+                    throw new CannotFulfilException(number, "paid late, stock is gone");
+                }
+                quantities.forEach(stock::consume);
+            }
+            case CANCELLED -> throw new CannotFulfilException(number, "it was cancelled");
+            default -> { }                                                            // already paid or further along
+        }
+    }
+
+    /** Moves a paid order along: PACKED, SHIPPED or DELIVERED. */
+    @Transactional
+    public void advance(String number, OrderStatus next, String reason) {
+        if (next != OrderStatus.PACKED && next != OrderStatus.SHIPPED && next != OrderStatus.DELIVERED) {
+            throw new IllegalArgumentException(next + " has its own method");
+        }
+        Order order = orders.findByNumber(number).orElseThrow();
+        order.moveTo(next, reason);
+        orders.save(order);
+    }
+
+    /** Cancels an order. Unpaid: its reservations are released. Paid: the goods go back on the shelf. */
+    @Transactional
+    public void cancel(String number, String reason) {
+        Order order = orders.findByNumber(number).orElseThrow();
+        boolean wasPaid = order.getStatus() == OrderStatus.PAID;
+        List<StockReservation> open = reservations.findOpenByOrderId(order.getId());
+        Map<Long, Integer> sold = wasPaid ? quantities(order) : Map.of();
+        open.forEach(StockReservation::markReleased);
+        order.moveTo(OrderStatus.CANCELLED, reason);
+        orders.save(order);
+        open.forEach(r -> stock.release(r.getSkuId(), r.getQuantity()));
+        sold.forEach(stock::restock);
+    }
+
+    /** Quantities by SKU in ascending id order, the order every stock change locks rows in. */
+    private static Map<Long, Integer> quantities(Order order) {
+        return order.getLines().stream().collect(
+            Collectors.toMap(OrderLine::getSkuId, OrderLine::getQuantity, Integer::sum, TreeMap::new));
     }
 
     @Transactional(readOnly = true)

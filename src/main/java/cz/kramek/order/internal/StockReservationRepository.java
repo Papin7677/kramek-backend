@@ -11,6 +11,7 @@ public interface StockReservationRepository extends JpaRepository<StockReservati
     @Query("""
         select r from StockReservation r
          where r.order.id = :orderId and r.releasedAt is null and r.consumedAt is null
+         order by r.skuId
         """)
     List<StockReservation> findOpenByOrderId(@Param("orderId") long orderId);
 }

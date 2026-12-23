@@ -37,6 +37,12 @@ public class StockService {
         if (skus.release(skuId, qty) == 0) throw new IllegalStateException("Nothing reserved for SKU " + skuId);
     }
 
+    /** Puts sold goods back on the shelf after a paid order was cancelled. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void restock(long skuId, int qty) {
+        if (skus.restock(skuId, qty) == 0) throw new IllegalStateException("Unknown SKU " + skuId);
+    }
+
     @Transactional(propagation = Propagation.MANDATORY)
     public void consume(long skuId, int qty) {
         if (skus.consume(skuId, qty) == 0) throw new IllegalStateException("Nothing reserved for SKU " + skuId);
