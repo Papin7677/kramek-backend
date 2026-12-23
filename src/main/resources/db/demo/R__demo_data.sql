@@ -34,3 +34,7 @@ insert into sku (product_id, code, name, price_gross_hal, net_grams, weight_gram
   ((select id from product where slug = 'rucni-mlynek'),         'GRINDER-HAND',        'Standard',       189000, null, 650,  3),
   ((select id from product where slug = 'konvicka-gooseneck'),   'KETTLE-08',           '0,8 l',          129000, null, 900,  8)
 on conflict (code) do nothing;
+
+update category set heureka_category = 'Heureka.cz | Jídlo a nápoje | Káva a kávové kapsle | Káva | Zrnková káva' where slug = 'kava';
+update product set heureka_category = 'Heureka.cz | Domácí a osobní spotřebiče | Kuchyňské spotřebiče | Příprava nápojů | Kávovary a příprava kávy | Mlýnky na kávu' where slug = 'rucni-mlynek';
+update product set heureka_category = 'Heureka.cz | Domácí a osobní spotřebiče | Kuchyňské spotřebiče | Příprava nápojů | Konvice na vaření vody' where slug = 'konvicka-gooseneck';
