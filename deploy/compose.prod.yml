@@ -1,0 +1,46 @@
+# The public demo. Lives on the server as ~/kramek/compose.prod.yml next to .env (see env.example).
+# Only the web container has published ports; the database and the API are reachable only through it.
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kramek
+      POSTGRES_USER: kramek
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes: ["dbdata:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kramek -d kramek"]
+      interval: 5s
+      retries: 10
+
+  api:
+    image: ghcr.io/${GHCR_OWNER:?set GHCR_OWNER in .env}/kramek-api:${API_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: demo
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/kramek
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      PUBLIC_BASE_URL: https://${DOMAIN}
+      KRAMEK_DEMO_ADMIN_PASSWORD: ${KRAMEK_DEMO_ADMIN_PASSWORD:?set KRAMEK_DEMO_ADMIN_PASSWORD in .env}
+      GOPAY_BASE_URL: https://gw.sandbox.gopay.com/api
+      GOPAY_GOID: ${GOPAY_GOID:?set the GoPay sandbox values in .env}
+      GOPAY_CLIENT_ID: ${GOPAY_CLIENT_ID}
+      GOPAY_CLIENT_SECRET: ${GOPAY_CLIENT_SECRET}
+      PACKETA_MODE: mock
+    mem_limit: 768m
+    depends_on:
+      db: { condition: service_healthy }
+
+  web:
+    image: ghcr.io/${GHCR_OWNER}/kramek-web:${WEB_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes: ["caddy_data:/data"]              # keeps the certificate across restarts
+    depends_on: [api]
+
+volumes:
+  dbdata:
+  caddy_data:
